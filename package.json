@@ -1,0 +1,20 @@
+{
+  "name": "vyapari-ai",
+  "version": "1.0.0",
+  "description": "Vyapari AI - Multilingual, Voice-First Business Assistant for Indian Kirana Stores and Small Retailers",
+  "main": "server.py",
+  "scripts": {
+    "start": "python3 server.py"
+  },
+  "keywords": [
+    "voice-ai",
+    "retail-tech",
+    "kirana",
+    "bharat",
+    "fintech",
+    "speech-recognition",
+    "natural-language-processing"
+  ],
+  "author": "Vyapari AI Team",
+  "license": "MIT"
+}

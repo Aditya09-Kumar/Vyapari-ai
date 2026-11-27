@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="hi" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VYAPARI AI – Bharat Ke Vyapariyon Ki Awaaz</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            charcoal: '#111827',
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased">
+
+  <!-- TOP HEADER / NAV -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        
+        <!-- Logo & Tagline -->
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-700 to-brand-500 flex items-center justify-center text-white shadow-md shadow-brand-700/20">
+            <i data-lucide="mic" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="text-xl font-extrabold tracking-tight text-slate-900">VYAPARI <span class="text-brand-600">AI</span></span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-brand-100 text-brand-800 border border-brand-200">
+                व्यापारी AI
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 font-medium hidden sm:block">Bharat Ke Vyapariyon Ki Awaaz • Voice-First Assistant</p>
+          </div>
+        </div>
+
+        <!-- Shop Status & Active Language Selector -->
+        <div class="flex items-center space-x-3">
+          <!-- Shop Badge -->
+          <div class="hidden md:flex items-center space-x-2 px-3 py-1.5 bg-slate-100 rounded-full border border-slate-200 text-xs font-medium text-slate-700">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Sharma Kirana Store (Delhi)</span>
+          </div>
+
+          <!-- Language Selector -->
+          <div class="relative">
+            <select id="languageSelect" class="bg-white border border-slate-300 text-slate-700 text-xs rounded-lg px-2.5 py-1.5 font-medium focus:ring-2 focus:ring-brand-500 focus:border-brand-500 shadow-sm outline-none cursor-pointer">
+              <option value="hi-IN" selected>🇮🇳 हिंदी (Hindi)</option>
+              <option value="en-IN">🇮🇳 English / Hinglish</option>
+              <option value="mr-IN">🇮🇳 मराठी (Marathi)</option>
+              <option value="te-IN">🇮🇳 తెలుగు (Telugu)</option>
+              <option value="kn-IN">🇮🇳 ಕನ್ನಡ (Kannada)</option>
+            </select>
+          </div>
+
+          <!-- Audio Mute / Unmute Button -->
+          <button id="toggleAudioBtn" title="Toggle Spoken Audio Responses" class="p-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition-colors border border-slate-200">
+            <i data-lucide="volume-2" id="audioIcon" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Reset / Demo Data -->
+          <button id="resetDemoBtn" title="Reset Demo Data" class="px-2.5 py-1.5 text-xs text-slate-600 hover:text-red-700 hover:bg-red-50 rounded-lg border border-slate-200 transition-colors hidden sm:block">
+            Reset Demo
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-white border-t border-slate-100 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <nav class="flex space-x-1 sm:space-x-4 overflow-x-auto py-2 text-xs font-semibold scrollbar-none" id="mainNav">
+        <button data-tab="voice" class="nav-tab active-tab flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-brand-700 bg-brand-50 border border-brand-200">
+          <i data-lucide="mic" class="w-4 h-4"></i>
+          <span>Voice Hub (आवाज़)</span>
+        </button>
+        <button data-tab="dashboard" class="nav-tab flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Dashboard (डैशबोर्ड)</span>
+        </button>
+        <button data-tab="sales" class="nav-tab flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+          <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+          <span>Sales (बिक्री)</span>
+        </button>
+        <button data-tab="purchases" class="nav-tab flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+          <i data-lucide="package" class="w-4 h-4"></i>
+          <span>Purchases (खरीद)</span>
+        </button>
+        <button data-tab="inventory" class="nav-tab flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+          <i data-lucide="boxes" class="w-4 h-4"></i>
+          <span>Inventory (स्टॉक)</span>
+        </button>
+        <button data-tab="expenses" class="nav-tab flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+          <i data-lucide="receipt" class="w-4 h-4"></i>
+          <span>Expenses (खर्च)</span>
+        </button>
+        <button data-tab="profit" class="nav-tab flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+          <i data-lucide="trending-up" class="w-4 h-4"></i>
+          <span>Profit & Loss (मुनाफा)</span>
+        </button>
+        <button data-tab="reports" class="nav-tab flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span>Reports (रिपोर्ट्स)</span>
+        </button>
+        <button data-tab="help" class="nav-tab flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+          <i data-lucide="help-circle" class="w-4 h-4"></i>
+          <span>Help (सहायता)</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ============================================================= -->
+    <!-- TAB 1: VOICE HUB (PRIMARY INTERFACE) -->
+    <!-- ============================================================= -->
+    <div id="tab-voice" class="tab-content space-y-6">
+      
+      <!-- Central Hero Voice Card -->
+      <div class="bg-gradient-to-b from-white to-brand-50/40 rounded-3xl p-6 sm:p-10 border border-brand-200/80 shadow-lg text-center relative overflow-hidden">
+        
+        <!-- Background Ambient Ring -->
+        <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-2xl mx-auto space-y-5">
+          
+          <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-brand-100 text-brand-800 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-brand-600 animate-ping"></span>
+            <span id="voiceStatusBadge">Awaaz Taiyaar Hai • Tap Mic To Speak</span>
+          </div>
+
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Apni Dukan Ko Apni Awaaz Se Chalayein
+          </h1>
+          <p class="text-sm text-slate-600 max-w-lg mx-auto">
+            Bikri, khareed, kharch ya stock ka hisab bina typing ke bole. Vyapari AI turant hisab darj karega aur munafa batayega.
+          </p>
+
+          <!-- Large Pulsing Microphone Trigger -->
+          <div class="pt-2 flex justify-center items-center">
+            <button id="mainMicBtn" class="group relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-tr from-brand-800 via-brand-600 to-emerald-400 text-white flex items-center justify-center shadow-xl shadow-brand-700/30 hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none">
+              <i data-lucide="mic" id="mainMicIcon" class="w-10 h-10 sm:w-12 sm:h-12 group-hover:scale-110 transition-transform"></i>
+              <span class="sr-only">Start Voice Input</span>
+            </button>
+          </div>
+
+          <!-- Sound Wave Visualizer Canvas -->
+          <div class="w-full max-w-md mx-auto pt-2">
+            <canvas id="voiceWaveCanvas" height="60" width="400" class="shadow-inner border border-emerald-900/10"></canvas>
+            <p id="micStateText" class="text-xs text-slate-500 font-medium mt-1">Mic icon par dabayein aur bolna shuru karein</p>
+          </div>
+
+          <!-- Live Transcription & AI Response Card -->
+          <div id="transcriptBox" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm text-left transition-all">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
+              <span class="text-xs font-bold text-slate-500 flex items-center space-x-1.5">
+                <i data-lucide="message-square" class="w-3.5 h-3.5 text-brand-600"></i>
+                <span>Aapne Bola (Live Transcript):</span>
+              </span>
+              <span id="speechConfidence" class="text-[10px] text-emerald-600 font-semibold bg-emerald-50 px-2 py-0.5 rounded">
+                AI Ready
+              </span>
+            </div>
+            <p id="liveTranscriptText" class="text-slate-800 text-sm font-medium italic min-h-[28px]">
+              "Aaj 5 kilo chawal 60 rupaye kilo ke hisaab se becha..."
+            </p>
+            <div id="aiResponseBox" class="mt-3 pt-2 border-t border-slate-100 text-xs text-brand-800 bg-brand-50/60 p-2.5 rounded-xl hidden">
+              <div class="flex items-start space-x-2">
+                <i data-lucide="sparkles" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i>
+                <span id="aiResponseText" class="font-medium">AI analysis output appears here.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Text Input Fallback -->
+          <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-2">
+            <i data-lucide="keyboard" class="w-5 h-5 text-slate-400 ml-2"></i>
+            <input type="text" id="textFallbackInput" placeholder="Aawaz nahi chal rahi? Yahan likhein (e.g. 5kg chawal 60 me becha)..." class="flex-1 text-xs sm:text-sm text-slate-800 outline-none bg-transparent py-1.5 px-2">
+            <button id="sendTextInputBtn" class="bg-brand-700 hover:bg-brand-800 text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center space-x-1 transition-colors">
+              <span>Bhejo</span>
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- 1-Click Realistic Test Command Chips -->
+          <div class="space-y-2 pt-2 text-left">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block text-center">
+              💡 1-Click Example Voice Commands (Click To Test Instantly)
+            </span>
+            <div class="flex flex-wrap gap-2 justify-center">
+              <button class="voice-chip bg-white hover:bg-brand-50 border border-slate-200 hover:border-brand-300 text-slate-700 hover:text-brand-800 text-xs px-3 py-1.5 rounded-full font-medium transition-all shadow-sm flex items-center space-x-1" data-utterance="Aaj 5 kilo chawal 60 rupaye kilo becha">
+                <span>🌾 5kg chawal ₹60 becha</span>
+              </button>
+              <button class="voice-chip bg-white hover:bg-brand-50 border border-slate-200 hover:border-brand-300 text-slate-700 hover:text-brand-800 text-xs px-3 py-1.5 rounded-full font-medium transition-all shadow-sm flex items-center space-x-1" data-utterance="Supplier se 50 kilo toor dal 110 rupaye me kharidi">
+                <span>📦 Toor Dal 50kg ₹110 kharidi</span>
+              </button>
+              <button class="voice-chip bg-white hover:bg-brand-50 border border-slate-200 hover:border-brand-300 text-slate-700 hover:text-brand-800 text-xs px-3 py-1.5 rounded-full font-medium transition-all shadow-sm flex items-center space-x-1" data-utterance="Electricity bill 1500 rupaye pay kiya">
+                <span>💡 Electricity bill ₹1500 pay kiya</span>
+              </button>
+              <button class="voice-chip bg-white hover:bg-brand-50 border border-slate-200 hover:border-brand-300 text-slate-700 hover:text-brand-800 text-xs px-3 py-1.5 rounded-full font-medium transition-all shadow-sm flex items-center space-x-1" data-utterance="Mere paas kitna chawal bacha hai?">
+                <span>🔍 Kitna chawal bacha hai?</span>
+              </button>
+              <button class="voice-chip bg-white hover:bg-brand-50 border border-slate-200 hover:border-brand-300 text-slate-700 hover:text-brand-800 text-xs px-3 py-1.5 rounded-full font-medium transition-all shadow-sm flex items-center space-x-1" data-utterance="Aaj kitna profit hua?">
+                <span>💰 Aaj kitna profit hua?</span>
+              </button>
+              <button class="voice-chip bg-white hover:bg-brand-50 border border-slate-200 hover:border-brand-300 text-slate-700 hover:text-brand-800 text-xs px-3 py-1.5 rounded-full font-medium transition-all shadow-sm flex items-center space-x-1" data-utterance="Naya item add karo: Fortune Oil 15 litre cost 1800">
+                <span>➕ Naya Item: Fortune Oil 15L</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Live Voice Activity & Quick Insights Preview -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Today's Quick Summary -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-400 uppercase">Today's Sales</span>
+            <span class="p-2 bg-emerald-50 text-emerald-600 rounded-lg"><i data-lucide="arrow-up-right" class="w-4 h-4"></i></span>
+          </div>
+          <div>
+            <h3 class="text-2xl font-black text-slate-900" id="voiceHeroSales">₹0</h3>
+            <p class="text-xs text-slate-500 font-medium mt-1" id="voiceHeroSalesCount">0 transactions recorded</p>
+          </div>
+        </div>
+
+        <!-- Today's Net Profit -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-400 uppercase">Today's Net Profit</span>
+            <span class="p-2 bg-brand-50 text-brand-700 rounded-lg"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
+          </div>
+          <div>
+            <h3 class="text-2xl font-black text-brand-700" id="voiceHeroProfit">₹0</h3>
+            <p class="text-xs text-slate-500 font-medium mt-1">Margin: <span id="voiceHeroMargin">0%</span></p>
+          </div>
+        </div>
+
+        <!-- Low Stock Alert -->
+        <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm space-y-3 bg-gradient-to-br from-white to-amber-50/30">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-700 uppercase">Low Stock Alert</span>
+            <span class="p-2 bg-amber-100 text-amber-800 rounded-lg"><i data-lucide="alert-triangle" class="w-4 h-4"></i></span>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900" id="voiceHeroLowStockCount">0 Items Low</h3>
+            <p class="text-xs text-amber-800 font-medium mt-1" id="voiceHeroLowStockName">Stock is optimal</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- TAB 2: DASHBOARD -->
+    <!-- ============================================================= -->
+    <div id="tab-dashboard" class="tab-content hidden space-y-6">
+      
+      <!-- Top Formula Banner -->
+      <div class="bg-brand-900 text-white rounded-2xl p-4 sm:p-5 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-brand-300">Smart Financial Engine</span>
+          <h2 class="text-lg font-bold">Today's Automated Profit & Loss Formula</h2>
+          <p class="text-xs text-brand-100 mt-1 font-mono">
+            Revenue (<span id="formulaRevenue">₹0</span>) − COGS (<span id="formulaCogs">₹0</span>) = Gross Profit (<span id="formulaGross">₹0</span>) | − Expenses (<span id="formulaExpenses">₹0</span>) = <strong class="text-emerald-300">Net Profit (<span id="formulaNet">₹0</span>)</strong>
+          </p>
+        </div>
+        <button class="voice-chip px-3 py-1.5 bg-brand-800 hover:bg-brand-700 text-brand-100 rounded-xl text-xs font-semibold flex items-center space-x-1 border border-brand-700 shrink-0" data-utterance="Aaj kitna profit hua?">
+          <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+          <span>Bolo: "Aaj kitna profit hua?"</span>
+        </button>
+      </div>
+
+      <!-- 6-Card Financial Metric Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-6 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-[11px] font-bold text-slate-400 uppercase">Today's Sales</span>
+          <h4 class="text-xl font-black text-slate-900 mt-1" id="dashTodaySales">₹0</h4>
+          <span class="text-[10px] text-emerald-600 font-semibold" id="dashSalesCount">0 bills</span>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-[11px] font-bold text-slate-400 uppercase">Cost of Goods (COGS)</span>
+          <h4 class="text-xl font-black text-slate-700 mt-1" id="dashTodayCogs">₹0</h4>
+          <span class="text-[10px] text-slate-400 font-medium">Purchase cost</span>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-[11px] font-bold text-brand-700 uppercase">Gross Profit</span>
+          <h4 class="text-xl font-black text-brand-700 mt-1" id="dashGrossProfit">₹0</h4>
+          <span class="text-[10px] text-brand-600 font-bold" id="dashGrossMargin">0% margin</span>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-[11px] font-bold text-rose-600 uppercase">Expenses</span>
+          <h4 class="text-xl font-black text-rose-600 mt-1" id="dashTodayExpenses">₹0</h4>
+          <span class="text-[10px] text-slate-400 font-medium" id="dashExpenseCount">0 bills paid</span>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm bg-gradient-to-br from-white to-emerald-50">
+          <span class="text-[11px] font-bold text-emerald-800 uppercase">Net Profit</span>
+          <h4 class="text-xl font-black text-emerald-700 mt-1" id="dashNetProfit">₹0</h4>
+          <span class="text-[10px] text-emerald-700 font-bold" id="dashNetMargin">0% net</span>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-[11px] font-bold text-slate-400 uppercase">Stock Valuation</span>
+          <h4 class="text-xl font-black text-slate-900 mt-1" id="dashStockValuation">₹0</h4>
+          <span class="text-[10px] text-slate-500 font-medium" id="dashTotalCatalogItems">0 products</span>
+        </div>
+      </div>
+
+      <!-- Low Stock Warning Alert Strip -->
+      <div id="dashLowStockBanner" class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="p-2 bg-amber-200 text-amber-900 rounded-lg">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h4 class="text-sm font-bold text-amber-900">Low Stock Warning</h4>
+            <p class="text-xs text-amber-800" id="dashLowStockText">Kuch items ka stock khatam hone wala hai.</p>
+          </div>
+        </div>
+        <button onclick="document.querySelector('[data-tab=inventory]').click()" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-lg shadow-sm">
+          Manage Stock
+        </button>
+      </div>
+
+      <!-- Charts & Feed Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- 7-Day Revenue & Profit Chart -->
+        <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">7-Day Sales & Profit Trend</h3>
+              <p class="text-xs text-slate-500">Bikri aur munafa ka pichhle 7 din ka rujhan</p>
+            </div>
+            <span class="text-xs font-semibold px-2 py-1 bg-slate-100 rounded text-slate-600">Daily View</span>
+          </div>
+          <div class="h-64 relative">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Recent Transactions Feed -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Recent Activity</h3>
+            <span class="text-xs text-brand-700 font-semibold cursor-pointer" onclick="document.querySelector('[data-tab=sales]').click()">View All</span>
+          </div>
+          <div class="space-y-3 max-h-64 overflow-y-auto pr-1" id="recentActivityList">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- TAB 3: SALES MANAGEMENT -->
+    <!-- ============================================================= -->
+    <div id="tab-sales" class="tab-content hidden space-y-6">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Sales Transactions (बिक्री रिकॉर्ड)</h2>
+          <p class="text-xs text-slate-500">Aawaz se ya manual darj ki gayi sabhi bikri ka hisab</p>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button id="openNewSaleModalBtn" class="bg-brand-700 hover:bg-brand-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center space-x-1.5 shadow-sm transition-colors">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>+ Nayi Bikri (Manual)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sales Table Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-3">
+          <div class="relative w-full sm:w-72">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+            <input type="text" id="salesSearchInput" placeholder="Item ya customer khojein..." class="w-full text-xs pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div class="text-xs text-slate-500 font-medium" id="salesTableCount">
+            Showing all sales
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase font-semibold border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Date / Time</th>
+                <th class="px-4 py-3">Product Name</th>
+                <th class="px-4 py-3">Quantity</th>
+                <th class="px-4 py-3">Rate</th>
+                <th class="px-4 py-3">Total Amount</th>
+                <th class="px-4 py-3">Profit Made</th>
+                <th class="px-4 py-3">Mode</th>
+                <th class="px-4 py-3">Source</th>
+              </tr>
+            </thead>
+            <tbody id="salesTableBody" class="divide-y divide-slate-100 text-slate-700">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- TAB 4: PURCHASES (KHAREED) -->
+    <!-- ============================================================= -->
+    <div id="tab-purchases" class="tab-content hidden space-y-6">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Purchase Management (खरीद एवं सप्लायर)</h2>
+          <p class="text-xs text-slate-500">Wholesalers aur suppliers se aaya maal aur khareed lagat</p>
+        </div>
+        <button id="openNewPurchaseModalBtn" class="bg-brand-700 hover:bg-brand-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center space-x-1.5 shadow-sm transition-colors">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>+ Nayi Khareed (Manual)</span>
+        </button>
+      </div>
+
+      <!-- Supplier Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="supplierCardsContainer">
+        <!-- Populated via JS -->
+      </div>
+
+      <!-- Purchases History Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 font-bold text-sm text-slate-800">
+          Recent Supplier Purchases
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase font-semibold border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Invoice No</th>
+                <th class="px-4 py-3">Supplier Name</th>
+                <th class="px-4 py-3">Product Name</th>
+                <th class="px-4 py-3">Qty</th>
+                <th class="px-4 py-3">Unit Cost</th>
+                <th class="px-4 py-3">Total Cost</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3">Date</th>
+              </tr>
+            </thead>
+            <tbody id="purchasesTableBody" class="divide-y divide-slate-100 text-slate-700">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- TAB 5: INVENTORY MANAGEMENT -->
+    <!-- ============================================================= -->
+    <div id="tab-inventory" class="tab-content hidden space-y-6">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Inventory & Stock Catalog (स्टॉक भंडार)</h2>
+          <p class="text-xs text-slate-500">Kirana products, units, stock level aur reorder alerts</p>
+        </div>
+        <button id="openNewProductModalBtn" class="bg-brand-700 hover:bg-brand-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center space-x-1.5 shadow-sm transition-colors">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>+ Naya Product Jodein</span>
+        </button>
+      </div>
+
+      <!-- Product Catalog Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-3">
+          <div class="relative w-full sm:w-72">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+            <input type="text" id="inventorySearchInput" placeholder="Product khojein..." class="w-full text-xs pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div class="flex items-center space-x-2">
+            <button class="voice-chip text-xs text-brand-700 font-semibold bg-brand-50 hover:bg-brand-100 px-3 py-1.5 rounded-lg border border-brand-200" data-utterance="Mere paas kitna stock bacha hai?">
+              🎙️ Aawaz se stock pucho
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase font-semibold border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Product Name</th>
+                <th class="px-4 py-3">Category</th>
+                <th class="px-4 py-3">Current Stock</th>
+                <th class="px-4 py-3">Purchase Cost</th>
+                <th class="px-4 py-3">Selling Price</th>
+                <th class="px-4 py-3">Margin %</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Quick Adjust</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody" class="divide-y divide-slate-100 text-slate-700">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- TAB 6: EXPENSE MANAGEMENT -->
+    <!-- ============================================================= -->
+    <div id="tab-expenses" class="tab-content hidden space-y-6">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Expense Management (दुकान के खर्च)</h2>
+          <p class="text-xs text-slate-500">Rent, bijli, bhada, tankhwah aur dukan ke anya kharche</p>
+        </div>
+        <button id="openNewExpenseModalBtn" class="bg-brand-700 hover:bg-brand-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center space-x-1.5 shadow-sm transition-colors">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>+ Naya Kharcha (Manual)</span>
+        </button>
+      </div>
+
+      <!-- Expense Analytics Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Expense Donut Chart -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Expense Category Breakdown</h3>
+          <div class="h-56 relative flex items-center justify-center">
+            <canvas id="expenseChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Expense Ledger Table -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 font-bold text-sm text-slate-800">
+            Recorded Expenses
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 uppercase font-semibold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3">Category</th>
+                  <th class="px-4 py-3">Description</th>
+                  <th class="px-4 py-3">Amount</th>
+                  <th class="px-4 py-3">Paid To</th>
+                  <th class="px-4 py-3">Mode</th>
+                  <th class="px-4 py-3">Date</th>
+                </tr>
+              </thead>
+              <tbody id="expensesTableBody" class="divide-y divide-slate-100 text-slate-700">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- TAB 7: PROFIT & LOSS -->
+    <!-- ============================================================= -->
+    <div id="tab-profit" class="tab-content hidden space-y-6">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Profit & Loss Analysis (शुद्ध मुनाफा रिपोर्ट)</h2>
+          <p class="text-xs text-slate-500">Revenue, COGS, Gross Profit, aur Operating Expenses ka vistrit hisab</p>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button class="voice-chip px-3 py-1.5 bg-brand-50 text-brand-800 border border-brand-200 rounded-xl text-xs font-semibold flex items-center space-x-1" data-utterance="Hafte ka hisab aur profit batao">
+            🎙️ "Hafte ka hisab batao"
+          </button>
+        </div>
+      </div>
+
+      <!-- Financial Statements Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- P&L Table -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">
+            Statement of Profit & Loss (Today)
+          </h3>
+          <div class="space-y-3 text-xs">
+            <div class="flex justify-between py-1.5 border-b border-slate-100 font-semibold text-slate-800">
+              <span>Gross Revenue (Total Sales)</span>
+              <span id="plRevenue" class="text-slate-900">₹0</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-slate-100 text-slate-600">
+              <span class="pl-3">Less: Cost of Goods Sold (COGS)</span>
+              <span id="plCogs" class="text-slate-700">₹0</span>
+            </div>
+            <div class="flex justify-between py-2 border-b-2 border-slate-200 font-bold text-brand-700 bg-brand-50/50 px-2 rounded">
+              <span>Gross Profit (सकल मुनाफा)</span>
+              <span id="plGrossProfit">₹0</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-slate-100 text-slate-600">
+              <span class="pl-3">Less: Operating Expenses (Rent, Bills, etc)</span>
+              <span id="plExpenses" class="text-rose-600">₹0</span>
+            </div>
+            <div class="flex justify-between py-3 border-t-2 border-slate-900 font-black text-sm text-slate-900 bg-emerald-50 px-3 rounded-xl">
+              <span>Net Profit (शुद्ध मुनाफा)</span>
+              <span id="plNetProfit" class="text-emerald-700 text-base">₹0</span>
+            </div>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl text-[11px] text-slate-500">
+            💡 <strong>Vyapari AI Tip:</strong> Real net profit is calculated after deducting wholesale cost and shop expenses, giving you true clarity on earnings.
+          </div>
+        </div>
+
+        <!-- Best Sellers by Profit Margin -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">
+            Top Selling Products by Revenue & Profit
+          </h3>
+          <div class="space-y-3" id="topSellingContainer">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- TAB 8: REPORTS & EXPORT -->
+    <!-- ============================================================= -->
+    <div id="tab-reports" class="tab-content hidden space-y-6">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 no-print">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Business Reports & Export (रिपोर्ट्स)</h2>
+          <p class="text-xs text-slate-500">Daily, weekly aur monthly statements export aur print karein</p>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button id="exportCsvBtn" class="bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center space-x-1.5 shadow-sm transition-colors">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Export CSV</span>
+          </button>
+          <button id="printReportBtn" class="bg-brand-700 hover:bg-brand-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center space-x-1.5 shadow-sm transition-colors">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Print / Save PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable Report Sheet -->
+      <div id="printableReportArea" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+        <!-- Header -->
+        <div class="flex justify-between items-start border-b border-slate-200 pb-4">
+          <div>
+            <h1 class="text-2xl font-black text-slate-900">SHARMA KIRANA STORE</h1>
+            <p class="text-xs text-slate-500">Shop No. 12, Main Mandi Road, Delhi | GSTIN: 07AAAAA0000A1Z5</p>
+            <p class="text-xs text-brand-700 font-semibold mt-1">Generated via Vyapari AI Voice Assistant</p>
+          </div>
+          <div class="text-right">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Date</span>
+            <p class="text-sm font-semibold text-slate-800" id="reportDateStamp">Today</p>
+          </div>
+        </div>
+
+        <!-- Summary Metrics -->
+        <div class="grid grid-cols-4 gap-4 text-center py-2">
+          <div class="p-3 bg-slate-50 rounded-xl">
+            <span class="text-[11px] text-slate-500 uppercase font-semibold">Total Revenue</span>
+            <h4 class="text-lg font-bold text-slate-900" id="repRevenue">₹0</h4>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl">
+            <span class="text-[11px] text-slate-500 uppercase font-semibold">Cost of Goods</span>
+            <h4 class="text-lg font-bold text-slate-900" id="repCogs">₹0</h4>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl">
+            <span class="text-[11px] text-slate-500 uppercase font-semibold">Expenses</span>
+            <h4 class="text-lg font-bold text-rose-600" id="repExpenses">₹0</h4>
+          </div>
+          <div class="p-3 bg-emerald-50 rounded-xl">
+            <span class="text-[11px] text-emerald-800 uppercase font-bold">Net Profit</span>
+            <h4 class="text-lg font-black text-emerald-700" id="repNetProfit">₹0</h4>
+          </div>
+        </div>
+
+        <!-- Detailed Breakdown of Today's Sales -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Transactions Summary</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="p-2 border">Item</th>
+                  <th class="p-2 border">Qty</th>
+                  <th class="p-2 border">Rate</th>
+                  <th class="p-2 border">Total Amount</th>
+                  <th class="p-2 border">Estimated Margin</th>
+                </tr>
+              </thead>
+              <tbody id="reportSalesTableBody">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="text-[11px] text-slate-400 text-center border-t border-slate-100 pt-3">
+          Powered by Vyapari AI • Bharat Ke Vyapariyon Ki Awaaz 🇮🇳
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- TAB 9: HELP & MULTILINGUAL VOICE GUIDE -->
+    <!-- ============================================================= -->
+    <div id="tab-help" class="tab-content hidden space-y-6">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Help & Voice Command Guide (मार्गदर्शिका)</h2>
+          <p class="text-xs text-slate-500">Apni bhasha me vyapar manage karne ke udaharan</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Voice Cheat Sheet Card -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center space-x-2">
+            <i data-lucide="mic" class="w-4 h-4 text-brand-600"></i>
+            <span>Supported Voice Commands by Language</span>
+          </h3>
+          
+          <div class="space-y-4 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="font-bold text-slate-800">🇮🇳 Hindi / Hinglish:</span>
+              <ul class="list-disc list-inside text-slate-600 space-y-0.5">
+                <li>"Aaj 5 kilo chawal 60 rupaye kilo becha." (Sale)</li>
+                <li>"Supplier se 50 kilo toor dal 110 me kharidi." (Purchase)</li>
+                <li>"Electricity bill 1500 rupaye pay kiya." (Expense)</li>
+                <li>"Mere paas kitna chawal bacha hai?" (Stock query)</li>
+                <li>"Aaj kitna profit hua?" (Profit query)</li>
+              </ul>
+            </div>
+
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="font-bold text-slate-800">🇮🇳 Marathi (मराठी):</span>
+              <ul class="list-disc list-inside text-slate-600 space-y-0.5">
+                <li>"5 kilo taandul 60 rupaye pramane vikla."</li>
+                <li>"Vij bill 1500 rupaye bharle."</li>
+                <li>"Aamchya kade kiti sakhar ahe?"</li>
+              </ul>
+            </div>
+
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="font-bold text-slate-800">🇮🇳 Telugu (తెలుగు):</span>
+              <ul class="list-disc list-inside text-slate-600 space-y-0.5">
+                <li>"5 kilo biyyam 60 rupayalu ammanu."</li>
+                <li>"Current bill 1500 chellinchanu."</li>
+                <li>"Maa daggara enta biyyam undi?"</li>
+              </ul>
+            </div>
+
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="font-bold text-slate-800">🇮🇳 Kannada (ಕನ್ನಡ):</span>
+              <ul class="list-disc list-inside text-slate-600 space-y-0.5">
+                <li>"5 kilo akki 60 roopayige maaride."</li>
+                <li>"Current bill 1500 kotte."</li>
+                <li>"Namma hattira eshtu akki ide?"</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Business Advisor Chat -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center space-x-2 border-b border-slate-100 pb-3">
+              <div class="w-8 h-8 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center font-bold">
+                <i data-lucide="bot" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Sharmaji Ka AI Business Advisor</h3>
+                <p class="text-[11px] text-slate-500">Ask any question about retail profit, inventory, or Vyapari AI</p>
+              </div>
+            </div>
+
+            <div id="aiChatFeed" class="mt-4 space-y-3 max-h-60 overflow-y-auto text-xs">
+              <div class="p-3 bg-brand-50/70 text-slate-800 rounded-xl border border-brand-100">
+                Namaste! Main Vyapari AI ka smart advisor hoon. Aap mujhse dukan ka munafa badhane, slow stock nikalne, ya app use karne ke baare me pooch sakte hain.
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-2 pt-2 border-t border-slate-100">
+            <input type="text" id="aiChatInput" placeholder="Kuch bhi poochein (e.g. Profit kaise badhaye?)..." class="flex-1 text-xs border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
+            <button id="aiChatSendBtn" class="bg-brand-700 hover:bg-brand-800 text-white p-2 rounded-xl">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ============================================================= -->
+  <!-- EDITABLE TRANSACTION CONFIRMATION PREVIEW MODAL -->
+  <!-- ============================================================= -->
+  <div id="confirmationModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 transform transition-all space-y-5 animate-in fade-in zoom-in duration-150">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center space-x-2.5">
+          <div id="modalIconBg" class="w-10 h-10 rounded-xl bg-brand-100 text-brand-800 flex items-center justify-center">
+            <i data-lucide="check-circle" id="modalIcon" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900" id="modalTitle">Bikri Ki Pushti (Confirm Sale)</h3>
+            <p class="text-xs text-slate-500" id="modalSubtitle">Kripya hisab check karein aur confirm karein</p>
+          </div>
+        </div>
+        <button id="closeConfirmModalBtn" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Spoken Audio Prompt Review -->
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 text-xs">
+        <span class="text-[10px] uppercase font-bold text-slate-400 block">AI Detected Audio Command:</span>
+        <p class="font-medium text-slate-800 italic mt-0.5" id="modalUtterance">"..."</p>
+      </div>
+
+      <!-- Editable Transaction Form -->
+      <div class="space-y-3.5 text-xs">
+        
+        <!-- Product Name -->
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Product Name (सामान का नाम):</label>
+          <input type="text" id="confirmProductName" class="w-full text-xs font-semibold px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+        </div>
+
+        <!-- Quantity & Unit -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Quantity (मात्रा):</label>
+            <input type="number" step="any" id="confirmQuantity" class="w-full text-xs font-semibold px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Unit (इकाई):</label>
+            <select id="confirmUnit" class="w-full text-xs font-semibold px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="kg">kg (किलो)</option>
+              <option value="packet">packet (पैकेट)</option>
+              <option value="litre">litre (लीटर)</option>
+              <option value="piece">piece (पीस)</option>
+              <option value="box">box (पेटी)</option>
+              <option value="dozen">dozen (दर्जन)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Rate & Total Amount -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Unit Rate (प्रति इकाई दर ₹):</label>
+            <input type="number" step="any" id="confirmUnitPrice" class="w-full text-xs font-semibold px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Total Amount (कुल राशि ₹):</label>
+            <input type="number" step="any" id="confirmTotalAmount" class="w-full text-xs font-bold text-brand-800 bg-brand-50 border border-brand-200 px-3 py-2 rounded-xl outline-none">
+          </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Payment Mode (भुगतान माध्यम):</label>
+          <div class="flex space-x-3">
+            <label class="flex items-center space-x-1.5 cursor-pointer">
+              <input type="radio" name="confirmPaymentMode" value="CASH" checked class="text-brand-600 focus:ring-brand-500">
+              <span class="font-medium text-slate-700">💵 Cash</span>
+            </label>
+            <label class="flex items-center space-x-1.5 cursor-pointer">
+              <input type="radio" name="confirmPaymentMode" value="UPI" class="text-brand-600 focus:ring-brand-500">
+              <span class="font-medium text-slate-700">📱 UPI / Online</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Live Margin Preview -->
+        <div id="modalMarginPreview" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-emerald-900">
+          <span class="font-semibold text-xs">Estimated Profit from this sale:</span>
+          <span class="font-extrabold text-sm" id="modalProfitEstimate">₹0</span>
+        </div>
+
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center space-x-3 pt-2">
+        <button id="cancelConfirmModalBtn" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold transition-colors">
+          ❌ Radd Karein (Cancel)
+        </button>
+        <button id="executeConfirmModalBtn" class="flex-1 px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold shadow-md shadow-brand-700/20 transition-all flex items-center justify-center space-x-1.5">
+          <i data-lucide="check" class="w-4 h-4"></i>
+          <span>✅ Pukka Karein (Save)</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Manual Entry Modals (Hidden fallback) -->
+  <div id="manualSaleModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-slate-900">Manual Bikri Entry</h3>
+        <button onclick="document.getElementById('manualSaleModal').classList.add('hidden')"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Product:</label>
+          <select id="manualSaleProductSelect" class="w-full p-2 border rounded-xl"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Quantity:</label>
+            <input type="number" id="manualSaleQty" value="1" class="w-full p-2 border rounded-xl">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Rate (₹):</label>
+            <input type="number" id="manualSaleRate" value="50" class="w-full p-2 border rounded-xl">
+          </div>
+        </div>
+        <button id="saveManualSaleBtn" class="w-full py-2 bg-brand-700 text-white rounded-xl font-bold">Save Sale</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/db.js"></script>
+  <script src="js/voiceEngine.js"></script>
+  <script src="js/nlpEngine.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Initialize icons
+    lucide.createIcons();
+  </script>
+</body>
+</html>
