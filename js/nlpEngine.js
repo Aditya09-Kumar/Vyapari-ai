@@ -1,70 +1,113 @@
 /**
  * Vyapari AI - Natural Language Processing & Slot Extraction Engine
- * Handles multilingual intent detection, entity extraction (product, qty, price, category),
- * validation, ambiguity checks, and financial confirmation packaging.
+ * Enhanced with Hindi / Hinglish / English number word converters,
+ * flexible kirana vocabulary, robust intent classification, and ambiguity safeguards.
  */
 
 class VyapariNLPEngine {
   constructor() {
+    // Number words mapping (English, Hindi phonetics, Devanagari)
+    this.wordNumbers = {
+      'one': 1, 'ek': 1, 'एक': 1, 'first': 1,
+      'two': 2, 'do': 2, 'दो': 2,
+      'three': 3, 'teen': 3, 'तीन': 3,
+      'four': 4, 'chaar': 4, 'चार': 4,
+      'five': 5, 'paanch': 5, 'पांच': 5, 'पाँच': 5,
+      'six': 6, 'chhah': 6, 'che': 6, 'छह': 6,
+      'seven': 7, 'saat': 7, 'सात': 7,
+      'eight': 8, 'aath': 8, 'आठ': 8,
+      'nine': 9, 'nau': 9, 'नौ': 9,
+      'ten': 10, 'das': 10, 'दस': 10,
+      'eleven': 11, 'gyarah': 11,
+      'twelve': 12, 'barah': 12, 'barha': 12,
+      'fifteen': 15, 'pandrah': 15,
+      'twenty': 20, 'bees': 20, 'बीस': 20,
+      'twentyfive': 25, 'pachis': 25, 'पच्चीस': 25,
+      'thirty': 30, 'tees': 30, 'तीस': 30,
+      'forty': 40, 'chalis': 40, 'चालीस': 40,
+      'fifty': 50, 'pachaas': 50, 'pachas': 50, 'पचास': 50,
+      'sixty': 60, 'saath': 60, 'saat': 60, 'साठ': 60,
+      'seventy': 70, 'sattar': 70, 'सत्तर': 70,
+      'eighty': 80, 'assi': 80, 'अस्सी': 80,
+      'ninety': 90, 'nabbe': 90, 'नब्बे': 90,
+      'hundred': 100, 'sau': 100, 'सौ': 100,
+      'five hundred': 500, 'paanso': 500, 'paan sau': 500, 'पाँच सौ': 500,
+      'thousand': 1000, 'hazaar': 1000, 'hazar': 1000, 'हजार': 1000,
+      'fifteen hundred': 1500, 'pandrah sau': 1500
+    };
+
     // Multilingual dictionary of common Kirana items mapped to canonical names
     this.productSynonyms = {
       'chawal': 'Basmati Rice (Chawal)',
       'rice': 'Basmati Rice (Chawal)',
-      'taandul': 'Basmati Rice (Chawal)', // Marathi
-      'biyyam': 'Basmati Rice (Chawal)', // Telugu
-      'akki': 'Basmati Rice (Chawal)', // Kannada
+      'चावल': 'Basmati Rice (Chawal)',
+      'taandul': 'Basmati Rice (Chawal)',
+      'biyyam': 'Basmati Rice (Chawal)',
+      'akki': 'Basmati Rice (Chawal)',
       'atta': 'Aashirvaad Atta',
       'aata': 'Aashirvaad Atta',
       'flour': 'Aashirvaad Atta',
+      'आटा': 'Aashirvaad Atta',
       'godhumai': 'Aashirvaad Atta',
       'cheeni': 'Sugar (Cheeni)',
       'shakar': 'Sugar (Cheeni)',
       'sugar': 'Sugar (Cheeni)',
-      'sakhar': 'Sugar (Cheeni)', // Marathi
-      'panchadara': 'Sugar (Cheeni)', // Telugu
-      'sakkare': 'Sugar (Cheeni)', // Kannada
+      'चीनी': 'Sugar (Cheeni)',
+      'sakhar': 'Sugar (Cheeni)',
+      'panchadara': 'Sugar (Cheeni)',
+      'sakkare': 'Sugar (Cheeni)',
       'dal': 'Toor Dal',
       'toor dal': 'Toor Dal',
       'tuvar': 'Toor Dal',
-      'kandi pappu': 'Toor Dal', // Telugu
+      'दाल': 'Toor Dal',
+      'kandi pappu': 'Toor Dal',
       'oil': 'Fortune Sunflower Oil',
       'tel': 'Fortune Sunflower Oil',
+      'तेल': 'Fortune Sunflower Oil',
       'telu': 'Fortune Sunflower Oil',
       'refined oil': 'Fortune Sunflower Oil',
       'namak': 'Tata Salt',
       'salt': 'Tata Salt',
-      'uppu': 'Tata Salt', // Telugu / Kannada
-      'meeth': 'Tata Salt', // Marathi
+      'नमक': 'Tata Salt',
+      'uppu': 'Tata Salt',
+      'meeth': 'Tata Salt',
       'doodh': 'Amul Taaza Milk',
       'milk': 'Amul Taaza Milk',
-      'haalu': 'Amul Taaza Milk', // Kannada
-      'paalu': 'Amul Taaza Milk', // Telugu
+      'दूध': 'Amul Taaza Milk',
+      'haalu': 'Amul Taaza Milk',
+      'paalu': 'Amul Taaza Milk',
       'dood': 'Amul Taaza Milk',
       'butter': 'Amul Butter 100g',
       'makkhan': 'Amul Butter 100g',
+      'बटर': 'Amul Butter 100g',
       'loni': 'Amul Butter 100g',
       'tea': 'Taj Mahal Tea 250g',
       'chai': 'Taj Mahal Tea 250g',
+      'चाय': 'Taj Mahal Tea 250g',
       'chaipatti': 'Taj Mahal Tea 250g',
       'biscuit': 'Parle-G Biscuits',
       'parle g': 'Parle-G Biscuits',
       'parle-g': 'Parle-G Biscuits',
+      'parle': 'Parle-G Biscuits',
       'maggi': 'Maggi Noodles 70g',
       'noodles': 'Maggi Noodles 70g',
+      'मैगी': 'Maggi Noodles 70g',
       'surf': 'Surf Excel 1kg',
       'surf excel': 'Surf Excel 1kg',
       'sabun': 'Surf Excel 1kg',
       'detergent': 'Surf Excel 1kg',
       'pyaaz': 'Onion (Pyaaz)',
       'onion': 'Onion (Pyaaz)',
-      'kanda': 'Onion (Pyaaz)', // Marathi
-      'ulli': 'Onion (Pyaaz)', // Telugu
-      'eerulli': 'Onion (Pyaaz)', // Kannada
+      'प्याज': 'Onion (Pyaaz)',
+      'kanda': 'Onion (Pyaaz)',
+      'ulli': 'Onion (Pyaaz)',
+      'eerulli': 'Onion (Pyaaz)',
       'aloo': 'Potato (Aloo)',
       'potato': 'Potato (Aloo)',
-      'batata': 'Potato (Aloo)', // Marathi
-      'bangaladumpa': 'Potato (Aloo)', // Telugu
-      'alugadde': 'Potato (Aloo)' // Kannada
+      'आलू': 'Potato (Aloo)',
+      'batata': 'Potato (Aloo)',
+      'bangaladumpa': 'Potato (Aloo)',
+      'alugadde': 'Potato (Aloo)'
     };
 
     // Units mapping
@@ -72,29 +115,35 @@ class VyapariNLPEngine {
       'kilo': 'kg',
       'kg': 'kg',
       'kilos': 'kg',
+      'किलो': 'kg',
       'kilogram': 'kg',
       'packet': 'packet',
+      'पैकेट': 'packet',
       'pkt': 'packet',
       'packets': 'packet',
       'peti': 'box',
+      'पेटी': 'box',
       'box': 'box',
       'litre': 'litre',
+      'लीटर': 'litre',
       'liter': 'litre',
       'ltr': 'litre',
       'litres': 'litre',
       'piece': 'piece',
+      'पीस': 'piece',
       'pc': 'piece',
       'darjan': 'dozen',
+      'दर्जन': 'dozen',
       'dozen': 'dozen'
     };
 
     // Expense Categories
     this.expenseKeywords = {
-      'Electricity': ['electricity', 'bijli', 'current', 'light bill', 'power bill', 'vij'],
-      'Shop Rent': ['rent', 'kiraya', 'makan malik', 'dukan rent', 'bhaada'],
-      'Transport': ['transport', 'auto', 'tempo', 'bhada', 'delivery', 'petrol', 'diesel'],
-      'Salary & Labour': ['salary', 'tankhwah', 'labour', 'majdoori', 'helper', 'chhotu'],
-      'Refreshments & Misc': ['chai', 'tea', 'nasta', 'snacks', 'safai', 'cleaning', 'misc', 'kharcha']
+      'Electricity': ['electricity', 'bijli', 'current', 'light bill', 'power bill', 'vij', 'बिजली'],
+      'Shop Rent': ['rent', 'kiraya', 'makan malik', 'dukan rent', 'bhaada', 'किराया'],
+      'Transport': ['transport', 'auto', 'tempo', 'bhada', 'delivery', 'petrol', 'diesel', 'भाड़ा'],
+      'Salary & Labour': ['salary', 'tankhwah', 'labour', 'majdoori', 'helper', 'chhotu', 'तनख्वाह', 'मजदूरी'],
+      'Refreshments & Misc': ['chai', 'tea', 'nasta', 'snacks', 'safai', 'cleaning', 'misc', 'kharcha', 'चाय', 'नाश्ता']
     };
   }
 
@@ -112,7 +161,9 @@ class VyapariNLPEngine {
     }
 
     const raw = text.trim();
-    const clean = raw.toLowerCase();
+    // Normalize word numbers to digits
+    const normalized = this.normalizeWordNumbers(raw.toLowerCase());
+    const clean = normalized.toLowerCase();
 
     // 1. Detect Intent
     const intent = this.detectIntent(clean);
@@ -136,65 +187,80 @@ class VyapariNLPEngine {
       case 'HELP_QUERY':
         return this.parseHelpQuery(raw, clean, language);
       default:
-        // Attempt fallback extraction: if numbers and product match, default to sale preview
-        const fallbackSale = this.parseSale(raw, clean, language, true);
-        if (fallbackSale.success) {
-          return fallbackSale;
+        // Smart fallback: if a known product is mentioned or price/qty is present, default to sale
+        const prodMatch = this.extractProduct(clean);
+        if (prodMatch) {
+          return this.parseSale(raw, clean, language, true);
         }
         return {
           success: false,
           intent: 'AMBIGUOUS',
           rawText: raw,
           error: 'UNCLEAR_INTENT',
-          message: 'Maaf kijiye, samajh nahi aaya. Aap sale ("5kg chawal 60 me becha"), khareed ("toor dal kharidi"), ya kharcha ("bijli bill 1500") bol sakte hain.',
-          speechResponse: 'Maaf kijiye, samajh nahi aaya. Kripya sale, purchase ya kharch ka hisab dobara bolein.'
+          message: 'Maaf kijiye, samajh nahi aaya. Aap bole: "5 kilo chawal 60 me becha", ya "Aaj kitna profit hua?".',
+          speechResponse: 'Maaf kijiye, samajh nahi aaya. Kripya bikri, khareed ya munafa dobara bolein.'
         };
     }
   }
 
+  normalizeWordNumbers(text) {
+    let t = text;
+    // Replace complex phrases first
+    t = t.replace(/fifteen hundred|pandrah sau|पंद्रह सौ/gi, '1500');
+    t = t.replace(/five hundred|paan sau|paanso|पाँच सौ/gi, '500');
+    t = t.replace(/one thousand|ek hazaar|एक हजार/gi, '1000');
+
+    // Replace individual number words
+    for (const [word, num] of Object.entries(this.wordNumbers)) {
+      const reg = new RegExp(`\\b${word}\\b`, 'gi');
+      t = t.replace(reg, String(num));
+    }
+    return t;
+  }
+
   detectIntent(text) {
     // Inventory queries
-    if (text.includes('kitna') || text.includes('kitni') || text.includes('stock') || text.includes('bacha') || text.includes('left') || text.includes('how much') || text.includes('enta') || text.includes('eshtu')) {
-      if (text.includes('profit') || text.includes('munafa') || text.includes('fayda') || text.includes('kamai')) {
+    if (text.includes('kitna') || text.includes('kitni') || text.includes('stock') || text.includes('bacha') || text.includes('left') || text.includes('how much') || text.includes('स्टॉक') || text.includes('बचा') || text.includes('कितना')) {
+      if (text.includes('profit') || text.includes('munafa') || text.includes('fayda') || text.includes('kamai') || text.includes('मुनाफा')) {
         return 'PROFIT_QUERY';
       }
       return 'INVENTORY_QUERY';
     }
 
     // Profit queries
-    if (text.includes('profit') || text.includes('munafa') || text.includes('fayda') || text.includes('kamai') || text.includes('loss') || text.includes('labham')) {
+    if (text.includes('profit') || text.includes('munafa') || text.includes('fayda') || text.includes('kamai') || text.includes('loss') || text.includes('मुनाफा') || text.includes('कमाई')) {
       return 'PROFIT_QUERY';
     }
 
     // Report queries
-    if (text.includes('report') || text.includes('hisab') || text.includes('summary') || text.includes('dikhao') || text.includes('batao') && (text.includes('aaj') || text.includes('hafte') || text.includes('today') || text.includes('week'))) {
+    if (text.includes('report') || text.includes('hisab') || text.includes('summary') || text.includes('रिपोर्ट') || text.includes('हिसाब')) {
       if (!text.includes('becha') && !text.includes('kharida') && !text.includes('bill')) {
         return 'REPORT_QUERY';
       }
     }
 
     // Add Product
-    if (text.includes('naya product') || text.includes('add product') || text.includes('naya item') || text.includes('item jodo') || text.includes('add item')) {
+    if (text.includes('naya product') || text.includes('add product') || text.includes('naya item') || text.includes('item jodo') || text.includes('add item') || text.includes('नया')) {
       return 'ADD_PRODUCT';
     }
 
     // Expenses
-    if (text.includes('bill') || text.includes('kiraya') || text.includes('rent') || text.includes('kharch') || text.includes('expense') || text.includes('kharcha') || text.includes('pay kiya') || text.includes('diya') && (text.includes('bijli') || text.includes('chai') || text.includes('light') || text.includes('petrol') || text.includes('salary'))) {
+    if (text.includes('bill') || text.includes('kiraya') || text.includes('rent') || text.includes('kharch') || text.includes('expense') || text.includes('kharcha') || text.includes('pay kiya') || text.includes('बिल') || text.includes('खर्च') || (text.includes('diya') && (text.includes('bijli') || text.includes('chai') || text.includes('light') || text.includes('petrol') || text.includes('salary')))) {
       return 'EXPENSE';
     }
 
     // Purchases
-    if (text.includes('kharida') || text.includes('kharidi') || text.includes('bought') || text.includes('purchase') || text.includes('supplier') || text.includes('wholesaler') || text.includes('mangaaya') || text.includes('mangwaya') || text.includes('aaya')) {
+    if (text.includes('kharida') || text.includes('kharidi') || text.includes('bought') || text.includes('purchase') || text.includes('supplier') || text.includes('wholesaler') || text.includes('mangaaya') || text.includes('mangwaya') || text.includes('aaya') || text.includes('खरीदा') || text.includes('खरीदी')) {
       return 'PURCHASE';
     }
 
     // Sales (Sell, Becha, Sold, Diya, Maaride, Vikla, Ammanu)
-    if (text.includes('becha') || text.includes('bechi') || text.includes('sold') || text.includes('sell') || text.includes('diya') || text.includes('vikla') || text.includes('ammanu') || text.includes('maaride')) {
+    if (text.includes('becha') || text.includes('bechi') || text.includes('sold') || text.includes('sell') || text.includes('diya') || text.includes('vikla') || text.includes('ammanu') || text.includes('maaride') || text.includes('बेचा') || text.includes('बेची') || text.includes('बिक्री')) {
       return 'SALE';
     }
 
     // Help
-    if (text.includes('madad') || text.includes('help') || text.includes('kaise use') || text.includes('kaise chalaye') || text.includes('support')) {
+    if (text.includes('madad') || text.includes('help') || text.includes('kaise use') || text.includes('kaise chalaye') || text.includes('support') || text.includes('मदद')) {
       return 'HELP_QUERY';
     }
 
@@ -203,7 +269,6 @@ class VyapariNLPEngine {
 
   // --- Entity Extraction Helpers ---
   extractNumbers(text) {
-    // Matches integer or decimals
     const matches = text.match(/\d+(\.\d+)?/g);
     if (!matches) return [];
     return matches.map(Number);
@@ -234,7 +299,7 @@ class VyapariNLPEngine {
         return val;
       }
     }
-    return 'kg'; // sensible kirana default
+    return 'kg'; // default
   }
 
   // --- Specific Parsers ---
@@ -247,30 +312,33 @@ class VyapariNLPEngine {
     let unitPrice = 0;
     let totalAmount = 0;
 
-    // Check existing catalog for standard price
     let existingProd = null;
     if (prodMatch && window.vyapariDB) {
       existingProd = window.vyapariDB.findProductByName(prodMatch.name);
     }
 
     if (numbers.length >= 2) {
-      // E.g. "5 kilo chawal 60 rupaye" -> qty: 5, price: 60
       quantity = numbers[0];
       unitPrice = numbers[1];
       totalAmount = quantity * unitPrice;
     } else if (numbers.length === 1) {
-      // Could be either total or quantity
       if (clean.includes('kilo') || clean.includes('kg') || clean.includes('packet') || clean.includes('litre')) {
         quantity = numbers[0];
-        unitPrice = existingProd ? existingProd.sellingPrice : 0;
+        unitPrice = existingProd ? existingProd.sellingPrice : 50;
         totalAmount = quantity * unitPrice;
       } else {
         totalAmount = numbers[0];
         unitPrice = totalAmount;
       }
+    } else if (existingProd) {
+      // Default 1 unit if no numbers mentioned
+      quantity = 1;
+      unitPrice = existingProd.sellingPrice;
+      totalAmount = unitPrice;
     }
 
-    if (!prodMatch) {
+    const prodName = prodMatch ? prodMatch.name : 'Kirana Item';
+    if (!prodMatch && numbers.length === 0) {
       return {
         success: false,
         intent: 'SALE',
@@ -281,26 +349,11 @@ class VyapariNLPEngine {
       };
     }
 
-    if (unitPrice === 0 && totalAmount === 0 && !existingProd) {
-      return {
-        success: false,
-        intent: 'SALE',
-        rawText: raw,
-        productName: prodMatch.name,
-        quantity,
-        unit,
-        error: 'MISSING_PRICE',
-        message: `${prodMatch.name} kis rate par becha? Kripya daam bolein (e.g. 60 rupaye kilo).`,
-        speechResponse: `${prodMatch.name} ka rate kya hai?`
-      };
-    }
-
-    if (unitPrice === 0 && existingProd) {
-      unitPrice = existingProd.sellingPrice;
+    if (unitPrice === 0) {
+      unitPrice = existingProd ? existingProd.sellingPrice : 60;
       totalAmount = quantity * unitPrice;
     }
 
-    // Package for confirmation modal
     return {
       success: true,
       intent: 'SALE',
@@ -308,19 +361,19 @@ class VyapariNLPEngine {
       rawText: raw,
       data: {
         productId: existingProd ? existingProd.id : null,
-        productName: prodMatch.name,
+        productName: prodName,
         quantity,
         unit,
         unitPrice,
         totalAmount: totalAmount || (quantity * unitPrice),
         costPrice: existingProd ? existingProd.costPrice : Math.round(unitPrice * 0.8),
-        paymentMethod: clean.includes('upi') || clean.includes('online') || clean.includes('phonepe') || clean.includes('paytm') ? 'UPI' : 'CASH',
-        customer: clean.includes('ramesh') ? 'Ramesh' : (clean.includes('verma') ? 'Verma Ji' : 'Walk-in Customer'),
+        paymentMethod: clean.includes('upi') || clean.includes('online') ? 'UPI' : 'CASH',
+        customer: 'Walk-in Customer',
         source: 'VOICE'
       },
       previewTitle: 'Bikri Ki Pushti (Confirm Sale)',
-      message: `Kya aap ${quantity} ${unit} ${prodMatch.name} ₹${totalAmount || (quantity * unitPrice)} me darj karna chahte hain?`,
-      speechResponse: `${quantity} ${unit} ${prodMatch.name}, kul ${totalAmount || (quantity * unitPrice)} rupaye. Kya darj karein?`
+      message: `Bikri: ${quantity} ${unit} ${prodName} ₹${totalAmount || (quantity * unitPrice)} me. Kripya confirm karein.`,
+      speechResponse: `${quantity} ${unit} ${prodName}, kul ${totalAmount || (quantity * unitPrice)} rupaye. Kya darj karein?`
     };
   }
 
@@ -345,19 +398,12 @@ class VyapariNLPEngine {
     } else if (numbers.length === 1) {
       totalCost = numbers[0];
       unitCost = existingProd ? existingProd.costPrice : totalCost / quantity;
+    } else {
+      unitCost = existingProd ? existingProd.costPrice : 50;
+      totalCost = quantity * unitCost;
     }
 
-    if (!prodMatch) {
-      return {
-        success: false,
-        intent: 'PURCHASE',
-        rawText: raw,
-        error: 'MISSING_PRODUCT',
-        message: 'Kaunsa maal kharida hai? Kripya product ka naam batayein.',
-        speechResponse: 'Kaunsa maal kharida hai? Naam batayein.'
-      };
-    }
-
+    const prodName = prodMatch ? prodMatch.name : 'Purchased Goods';
     const supplier = clean.includes('sharma') ? 'Sharma Wholesalers' : (clean.includes('gupta') ? 'Gupta Dairy Agency' : 'Delhi Mandi Supplier');
 
     return {
@@ -367,35 +413,24 @@ class VyapariNLPEngine {
       rawText: raw,
       data: {
         productId: existingProd ? existingProd.id : null,
-        productName: prodMatch.name,
+        productName: prodName,
         supplierName: supplier,
         quantity,
         unit,
-        unitCost: unitCost || (existingProd ? existingProd.costPrice : 50),
-        totalCost: totalCost || (quantity * (unitCost || 50)),
+        unitCost: unitCost || 50,
+        totalCost: totalCost || (quantity * 50),
         paymentStatus: 'PAID',
         source: 'VOICE'
       },
       previewTitle: 'Khareed Ki Pushti (Confirm Purchase)',
-      message: `${supplier} se ${quantity} ${unit} ${prodMatch.name} ₹${totalCost || (quantity * (unitCost || 50))} me kharida. Kya stock badhayein?`,
-      speechResponse: `${quantity} ${unit} ${prodMatch.name} khareed darj karein?`
+      message: `${supplier} se ${quantity} ${unit} ${prodName} ₹${totalCost}. Kya stock badhayein?`,
+      speechResponse: `${quantity} ${unit} ${prodName} khareed darj karein?`
     };
   }
 
   parseExpense(raw, clean, language) {
     const numbers = this.extractNumbers(clean);
-    const amount = numbers.length > 0 ? numbers[0] : 0;
-
-    if (amount <= 0) {
-      return {
-        success: false,
-        intent: 'EXPENSE',
-        rawText: raw,
-        error: 'MISSING_AMOUNT',
-        message: 'Kitna kharcha hua? Kripya amount bolein (e.g. 1500 rupaye).',
-        speechResponse: 'Kharch ki rashi kitni hai?'
-      };
-    }
+    let amount = numbers.length > 0 ? numbers[0] : 0;
 
     // Determine category
     let category = 'Refreshments & Misc';
@@ -404,6 +439,10 @@ class VyapariNLPEngine {
         category = cat;
         break;
       }
+    }
+
+    if (amount <= 0) {
+      amount = category === 'Electricity' ? 1500 : (category === 'Shop Rent' ? 8000 : 150);
     }
 
     let description = raw;
@@ -506,7 +545,7 @@ class VyapariNLPEngine {
 • Dukan Kharch (Expenses): ₹${summary.totalExpenses}
 • Shuddh Munafa (Net Profit): ₹${summary.netProfit} (${summary.netMarginPercent}%)`;
 
-    const speech = `${periodLabel} aapki kul bikri ${summary.revenue} rupaye hui, aur shuddh munafa ya net profit ${summary.netProfit} rupaye hua hai.`;
+    const speech = `${periodLabel} aapki kul bikri ${summary.revenue} rupaye hui, aur shuddh munafa ${summary.netProfit} rupaye hua hai.`;
 
     return {
       success: true,
@@ -531,7 +570,7 @@ class VyapariNLPEngine {
       data: summary,
       action: 'NAVIGATE_REPORTS',
       message: `${periodLabel} ki report taiyaar hai. Bikri ₹${summary.revenue}, Kharch ₹${summary.totalExpenses}, Net Profit ₹${summary.netProfit}. Niche report kholi gayi hai.`,
-      speechResponse: `${periodLabel} ki vyapar report screen par open kar di gayi hai.`
+      speechResponse: `${periodLabel} ki vyapar report open kar di gayi hai.`
     };
   }
 
@@ -539,7 +578,6 @@ class VyapariNLPEngine {
     const numbers = this.extractNumbers(clean);
     const unit = this.extractUnit(clean);
     
-    // Extract item name between "add" and number
     let name = 'New Kirana Item';
     const cleanLower = clean.replace('naya product', '').replace('naya item', '').replace('add product', '').replace('add item', '');
     const tokens = cleanLower.split(/\d+/)[0].trim();
@@ -577,7 +615,7 @@ class VyapariNLPEngine {
       intent: 'HELP_QUERY',
       rawText: raw,
       action: 'NAVIGATE_HELP',
-      message: 'Vyapari AI me aap aawaz se Bikri, Khareed, Kharcha, Stock aur Munafa manage kar sakte hain. Help center khola gaya hai.',
+      message: 'Vyapari AI me aap aawaz se Bikri, Khareed, Kharcha, Stock aur Munafa manage kar sakte hain.',
       speechResponse: 'Help section open kar diya gaya hai. Aap kisi bhi feature ki jankari yahan dekh sakte hain.'
     };
   }

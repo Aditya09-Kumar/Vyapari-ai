@@ -73,14 +73,18 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
 
-    // Live Transcript
+    // Live Transcript updates UI in real-time
     window.vyapariVoice.onTranscriptUpdate = ({ interim, final, isFinal }) => {
-      if (final) {
-        liveTranscriptText.textContent = `"${final}"`;
-        handleProcessSpeech(final);
-      } else if (interim) {
-        liveTranscriptText.textContent = `"${interim}..."`;
+      if (final || interim) {
+        liveTranscriptText.textContent = `"${final || interim}..."`;
       }
+    };
+
+    // Process speech only when user finishes speaking (silence or stopped mic)
+    window.vyapariVoice.onSpeechComplete = (finalUtterance) => {
+      console.log('Voice Utterance Complete:', finalUtterance);
+      liveTranscriptText.textContent = `"${finalUtterance}"`;
+      handleProcessSpeech(finalUtterance);
     };
 
     window.vyapariVoice.onError = (err) => {
@@ -277,67 +281,84 @@ document.addEventListener('DOMContentLoaded', () => {
   executeConfirmModalBtn.addEventListener('click', () => {
     if (!pendingTransaction) return;
 
-    const intent = pendingTransaction.intent;
-    const pName = confirmProductName.value.trim();
-    const qty = Number(confirmQuantity.value);
-    const unit = confirmUnit.value;
-    const unitPrice = Number(confirmUnitPrice.value);
-    const total = Number(confirmTotalAmount.value);
-    const paymentMode = document.querySelector('input[name="confirmPaymentMode"]:checked').value;
+    try {
+      const intent = pendingTransaction.intent;
+      const pName = confirmProductName.value.trim() || 'Kirana Item';
+      const qty = Number(confirmQuantity.value) || 1;
+      const unit = confirmUnit.value || 'kg';
+      const unitPrice = Number(confirmUnitPrice.value) || 0;
+      const total = Number(confirmTotalAmount.value) || (qty * unitPrice);
+      const paymentModeElem = document.querySelector('input[name="confirmPaymentMode"]:checked');
+      const paymentMode = paymentModeElem ? paymentModeElem.value : 'CASH';
 
-    let confirmedMsg = '';
+      let confirmedMsg = '';
 
-    if (intent === 'SALE') {
-      const sale = window.vyapariDB.recordSale({
-        productId: pendingTransaction.data.productId,
-        productName: pName,
-        quantity: qty,
-        unit: unit,
-        unitPrice: unitPrice,
-        totalAmount: total,
-        paymentMethod: paymentMode,
-        customer: pendingTransaction.data.customer || 'Customer',
-        source: pendingTransaction.data.source || 'VOICE'
-      });
-      confirmedMsg = `Bikri darj: ${qty} ${unit} ${pName} ₹${total} me becha gaya. Munafa: ₹${sale.profit}.`;
-    } else if (intent === 'PURCHASE') {
-      const pur = window.vyapariDB.recordPurchase({
-        productId: pendingTransaction.data.productId,
-        productName: pName,
-        supplierName: pendingTransaction.data.supplierName || 'Mandi Supplier',
-        quantity: qty,
-        unit: unit,
-        unitCost: unitPrice,
-        totalCost: total,
-        paymentStatus: 'PAID',
-        source: pendingTransaction.data.source || 'VOICE'
-      });
-      confirmedMsg = `Khareed darj: ${qty} ${unit} ${pName} stock me joda gaya.`;
-    } else if (intent === 'EXPENSE') {
-      window.vyapariDB.recordExpense({
-        category: pendingTransaction.data.category || 'Miscellaneous',
-        amount: total,
-        description: pName,
-        paymentMethod: paymentMode,
-        paidTo: pName,
-        source: pendingTransaction.data.source || 'VOICE'
-      });
-      confirmedMsg = `Kharcha darj: ₹${total} ${pendingTransaction.data.category} ke liye record kiya gaya.`;
-    } else if (intent === 'ADD_PRODUCT') {
-      window.vyapariDB.addProduct({
-        name: pName,
-        category: 'General Kirana',
-        unit: unit,
-        costPrice: unitPrice,
-        sellingPrice: Math.round(unitPrice * 1.25),
-        stock: qty
-      });
-      confirmedMsg = `Naya item ${pName} catalog me joda gaya.`;
+      if (intent === 'SALE') {
+        const sale = window.vyapariDB.recordSale({
+          productId: pendingTransaction.data.productId,
+          productName: pName,
+          quantity: qty,
+          unit: unit,
+          unitPrice: unitPrice,
+          totalAmount: total,
+          paymentMethod: paymentMode,
+          customer: pendingTransaction.data.customer || 'Customer',
+          source: pendingTransaction.data.source || 'VOICE'
+        });
+        confirmedMsg = `Bikri darj: ${qty} ${unit} ${pName} ₹${total} me becha gaya. Munafa: ₹${sale.profit}.`;
+      } else if (intent === 'PURCHASE') {
+        const pur = window.vyapariDB.recordPurchase({
+          productId: pendingTransaction.data.productId,
+          productName: pName,
+          supplierName: pendingTransaction.data.supplierName || 'Mandi Supplier',
+          quantity: qty,
+          unit: unit,
+          unitCost: unitPrice,
+          totalCost: total,
+          paymentStatus: 'PAID',
+          source: pendingTransaction.data.source || 'VOICE'
+        });
+        confirmedMsg = `Khareed darj: ${qty} ${unit} ${pName} stock me joda gaya.`;
+      } else if (intent === 'EXPENSE') {
+        window.vyapariDB.recordExpense({
+          category: pendingTransaction.data.category || 'Miscellaneous',
+          amount: total,
+          description: pName,
+          paymentMethod: paymentMode,
+          paidTo: pName,
+          source: pendingTransaction.data.source || 'VOICE'
+        });
+        confirmedMsg = `Kharcha darj: ₹${total} ${pendingTransaction.data.category} ke liye record kiya gaya.`;
+      } else if (intent === 'ADD_PRODUCT') {
+        window.vyapariDB.addProduct({
+          name: pName,
+          category: 'General Kirana',
+          unit: unit,
+          costPrice: unitPrice,
+          sellingPrice: Math.round(unitPrice * 1.25),
+          stock: qty
+        });
+        confirmedMsg = `Naya item ${pName} catalog me joda gaya.`;
+      }
+
+      closeConfirmationModal();
+      showToast(confirmedMsg, 'success');
+      if (window.vyapariVoice) {
+        window.vyapariVoice.speak(confirmedMsg);
+      }
+      refreshAllViews();
+    } catch (err) {
+      console.error('Error saving transaction:', err);
+      showToast('Error saving: ' + err.message, 'warn');
     }
+  });
 
-    closeConfirmationModal();
-    showToast(confirmedMsg, 'success');
-    if (window.vyapariVoice) {
+  // Allow pressing Enter in any input inside confirmation modal to confirm
+  confirmationModal.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      executeConfirmModalBtn.click();
+    }
+  });
       window.vyapariVoice.speak(confirmedMsg);
     }
     refreshAllViews();
